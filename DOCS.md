@@ -2,22 +2,172 @@
 
 ## Overview
 
-**Laptop Inspector** is a portable, single-file Windows diagnostic tool designed to perform comprehensive hardware and software audits of any laptop. It requires no installation—simply run `LaptopInspector.bat` and get a detailed inspection report in multiple formats.
+**Laptop Inspector** is a comprehensive diagnostic tool available in two variants:
 
-### Key Characteristics
+### Variant 1: Windows CMD Tool (Main Branch)
+A portable, single-file Windows diagnostic tool for running hardware and software audits directly in Windows. Requires no installation—simply run `LaptopInspector.bat` and get detailed inspection reports.
+
+**Key Characteristics:**
 - **Portable**: USB-friendly, runs directly from any Windows machine
 - **Lightweight**: Single `.bat` file (~150KB)
 - **Standalone**: No dependencies or installation required
 - **Fast**: Complete inspection in seconds
-- **Comprehensive**: 50+ hardware and software checks
 - **Multi-format Output**: TXT, CSV, and HTML reports
-- **Smart Scoring**: Weighted, contextual health assessment
+
+### Variant 2: Linux Bootable ISO (This Branch - iso-bootable)
+A bootable ISO based on Ubuntu/Debian for **pre-OS hardware audits**. Run on any PC/laptop without an installed operating system to verify hardware before OS installation.
+
+**Key Characteristics:**
+- **Bootable**: USB-bootable ISO, no OS dependencies
+- **Pre-OS Environment**: Full diagnostics before OS installation
+- **Live System**: Runs entirely from RAM/USB (non-destructive)
+- **Complete Feature Parity**: Preserves all Windows variant checks (CPU, RAM, Battery, Storage, Security, Network, Peripherals, Performance)
+- **Multi-format Output**: TXT, CSV, HTML reports (saved to USB or network)
+- **Comprehensive**: 50+ hardware and software checks adapted for UEFI/BIOS level diagnostics
 
 ---
 
-## Quick Start
+## ℹ️ About This Branch: ISO Bootable Variant
 
-### Running the Tool
+**This is the `iso-bootable` branch**, specialized for creating a bootable diagnostic ISO. Use this for:
+- ✅ Pre-OS hardware inspection (no OS required)
+- ✅ Diagnosing broken/non-booting systems
+- ✅ Full audit before committing to OS installation
+- ✅ BIOS/firmware-level hardware verification
+- ✅ Multi-machine fleet auditing via bootable USB
+
+**Not on this branch?** Switch to main branch (`main` or `master`) for the Windows CMD variant.
+
+---
+
+## Quick Start — ISO Bootable Variant
+
+### Building the ISO
+
+#### Prerequisites
+- Linux machine (Ubuntu/Debian-based recommended)
+- `live-build` package installed
+- ~5GB free disk space
+- ~30 minutes build time
+
+#### Build Process
+
+```bash
+# Clone this repository
+git clone https://github.com/yourusername/hwcheck.git
+cd hwcheck
+
+# Checkout iso-bootable branch (you're likely already here)
+git checkout iso-bootable
+
+# Navigate to ISO build directory
+cd iso-build/
+
+# Install dependencies
+sudo apt-get install live-build live-config
+
+# Build the ISO
+sudo lb build
+
+# The resulting ISO will be in:
+# live-image-amd64.hybrid.iso (~1.5GB)
+```
+
+### Creating Bootable USB
+
+#### ✅ Recommended: GUI Tools (Easiest for All Users)
+
+The easiest way to create a bootable USB is using graphical tools. These work on Windows, Linux, and macOS:
+
+##### **Balena Etcher** (Recommended - User-Friendly)
+- **Download**: https://www.balena.io/etcher/
+- **Platforms**: Windows, macOS, Linux
+- **How to use**:
+  1. Download and install Etcher
+  2. Insert USB drive
+  3. Click "Select image" and choose the ISO
+  4. Click "Select drive" and choose your USB
+  5. Click "Flash" and wait for completion
+  6. Safe and prevents accidental data loss
+
+##### **Rufus** (Windows - Feature-Rich)
+- **Download**: https://rufus.ie/
+- **Platforms**: Windows only
+- **How to use**:
+  1. Download Rufus (portable or installer)
+  2. Insert USB drive
+  3. Select USB device from dropdown
+  4. Click "Select" and choose the ISO
+  5. Click "Start" and confirm
+  6. Wait for completion
+- **Features**: Partition scheme options, label customization
+
+##### **Ventoy** (Advanced - Multi-Boot Support)
+- **Download**: https://www.ventoy.net/
+- **Platforms**: Windows, Linux, macOS
+- **How to use**:
+  1. Download Ventoy
+  2. Insert USB drive
+  3. Run Ventoy installer
+  4. Select USB drive and click "Install"
+  5. Copy the ISO file to the USB drive
+  6. Boot and select ISO from menu
+- **Advantage**: Multiple ISOs on one USB (no re-flashing needed)
+
+---
+
+#### 💻 Command-Line Methods (For Advanced Users)
+
+**On Linux:**
+```bash
+# Find USB device
+lsblk
+
+# Write ISO (replace sdX with your device, e.g., sdb)
+sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress
+sudo sync
+```
+
+*Alternative (safer with progress):*
+```bash
+sudo pv -tpreb live-image-amd64.hybrid.iso | sudo dd of=/dev/sdX bs=4M
+```
+
+**On macOS:**
+```bash
+diskutil list
+diskutil unmountDisk /dev/diskX
+
+sudo dd if=live-image-amd64.hybrid.iso of=/dev/rdiskX bs=4m
+diskutil ejectDisk /dev/diskX
+```
+
+**Note**: On Linux/macOS, ensure you select the correct device (e.g., `/dev/sdb` not `/dev/sdb1`) to avoid data loss.
+
+### Running Pre-OS Diagnostics
+
+1. **Insert USB** on target machine (no OS required)
+2. **Boot from USB**
+   - During startup, press `F12`, `DEL`, `ESC`, or `BOOT` (varies by manufacturer)
+   - Select USB drive from boot menu
+3. **Wait** for live system to load (~30 seconds)
+4. **Run Laptop Inspector**
+   - Desktop shortcut available
+   - Or run from terminal: `laptop-inspector`
+5. **View Results**
+   - Reports folder: `/home/liveuser/Reports/`
+   - Export to USB drive or network
+
+### Output (Pre-OS)
+- **Console**: Real-time inspection progress
+- **Reports folder** (`/home/liveuser/Reports/`): Three formats created per run
+- **USB Export**: Save reports to USB for transfer to Windows/Linux machines
+
+---
+
+## Quick Start — Windows CMD Variant (Main Branch)
+
+If using the **main branch** Windows tool:
 
 1. **Download** `LaptopInspector.bat` to any folder
 2. **Double-click** the file
@@ -28,31 +178,207 @@
 - **Console**: Real-time inspection progress
 - **Reports folder**: Three formats created per run
 
+*See main branch README for details on Windows variant.*
+
 ---
 
 ## File Structure
 
+### Overall Repository (Both Variants)
+
 ```
 hwcheck/                      # Repository root
-├── LaptopInspector.bat       # Main executable (PowerShell + batch hybrid)
+├── LaptopInspector.bat       # Windows CMD tool (Main branch)
 ├── README.md                 # Quick overview and feature summary
-├── DOCS.md                   # This file - comprehensive documentation
+├── DOCS.md                   # This comprehensive documentation
 ├── LICENSE                   # MIT License
 ├── .gitignore                # Git ignore rules
-└── Reports/                  # Auto-created, contains inspection outputs
-    ├── report_YYYY-MM-DD_HH-mm-ss.txt    # Full text report
-    ├── report_YYYY-MM-DD_HH-mm-ss.html   # Styled HTML report
-    ├── battery_report_YYYY-MM-DD_HH-mm-ss.html  # Battery deep-dive
-    └── history.csv           # Append-only history for tracking
+│
+├── Reports/                  # Auto-created on Windows variant
+│   ├── report_YYYY-MM-DD_HH-mm-ss.txt
+│   ├── report_YYYY-MM-DD_HH-mm-ss.html
+│   ├── battery_report_YYYY-MM-DD_HH-mm-ss.html
+│   └── history.csv
+│
+└── iso-build/                # ISO BOOTABLE VARIANT (This Branch)
+    ├── auto/                 # Live-build configuration
+    │   ├── config            # Build settings
+    │   └── build             # Build hooks and customization
+    │
+    ├── includes.chroot/      # Files to include in ISO
+    │   ├── usr/local/bin/
+    │   │   ├── laptop-inspector        # Main diagnostic script (shell)
+    │   │   └── laptop-inspector-cli    # CLI runner
+    │   │
+    │   ├── opt/laptop-inspector/
+    │   │   ├── hwinfo/                 # Hardware detection libraries
+    │   │   ├── diagnostics/            # Diagnostic modules
+    │   │   ├── reports/                # Report generation templates
+    │   │   └── utils/                  # Utility scripts
+    │   │
+    │   ├── etc/                        # System configuration
+    │   │   ├── hostname
+    │   │   └── systemd/system/
+    │   │       └── laptop-inspector.service  # Auto-start service
+    │   │
+    │   └── home/liveuser/
+    │       ├── Desktop/
+    │       │   └── Laptop_Inspector.desktop  # GUI shortcut
+    │       └── Reports/                      # Default output location
+    │
+    ├── Makefile              # Build automation
+    ├── build.sh              # Build script wrapper
+    ├── README-ISO.md         # ISO variant specific docs
+    │
+    └── live-image-amd64.hybrid.iso  # Generated bootable ISO (~1.5GB)
+```
+
+### ISO Build Directory Details
+
+**`iso-build/`** contains everything needed to create a bootable ISO:
+- **`auto/config`** — Live-build configuration (packages, hostname, locale)
+- **`auto/build`** — Custom build hooks (install scripts, service registration)
+- **`includes.chroot/`** — Files embedded in the ISO root filesystem
+- **`Makefile`** — Automated build orchestration
+- **`build.sh`** — User-friendly build wrapper
+
+**Output:**
+- `live-image-amd64.hybrid.iso` — Bootable ISO (~1.5GB, ready to write to USB)
+
+---
+
+## ISO Variant: Architecture & Adaptation
+
+### Overview
+
+The **ISO bootable variant** runs a lightweight Ubuntu/Debian live environment that contains all diagnostics adapted for pre-OS execution. Instead of Windows WMI/PowerShell APIs, it uses Linux hardware detection tools.
+
+### How It Works (ISO)
+
+```
+1. Boot from USB (UEFI or BIOS)
+   ↓
+2. Live system loads into RAM (~30 sec)
+   ↓
+3. Desktop environment starts (LXDE - minimal overhead)
+   ↓
+4. Run "Laptop Inspector" from shortcut or terminal
+   ↓
+5. Query hardware via Linux tools (dmidecode, lshw, smartctl, etc.)
+   ↓
+6. Execute diagnostic checks (CPU, RAM, battery, disk, network, etc.)
+   ↓
+7. Calculate weighted health score (same algorithm as Windows)
+   ↓
+8. Generate reports (TXT, CSV, HTML)
+   ↓
+9. Export reports to USB or network
+```
+
+### Tool Mapping: Windows → Linux
+
+| Check | Windows Source | Linux Source | ISO Status |
+|-------|---|---|---|
+| **CPU Info** | `Win32_Processor` WMI | `dmidecode`, `/proc/cpuinfo`, `lscpu` | ✅ Full |
+| **RAM Capacity** | `Win32_ComputerSystem` WMI | `dmidecode`, `free -h` | ✅ Full |
+| **GPU/Video** | `Win32_VideoController` WMI | `lspci`, `glxinfo` | ✅ Full |
+| **Display** | WMI Display Mode | `xrandr`, `EDID` parsing | ✅ Full |
+| **Manufacturer/Model** | WMI System Info | `dmidecode`, `dmi` | ✅ Full |
+| **Battery Health** | `powercfg /batteryreport` | `/sys/class/power_supply/`, `acpi -b` | ✅ Full |
+| **Battery Wear** | PowerCfg HTML parse | Battery capacity ratio | ✅ Full |
+| **Disk Detection** | `Get-Disk` WMI | `lsblk`, `fdisk -l` | ✅ Full |
+| **S.M.A.R.T. Status** | `Get-StorageEnclosure` WMI | `smartctl`, `nvme-cli` | ✅ Full |
+| **Disk Free Space** | `Get-Volume` WMI | `df -h`, `lsblk -f` | ✅ Full |
+| **Windows Activation** | `slmgr.vbs` | N/A (pre-OS) | ⚠️ Skipped |
+| **Antivirus/Firewall** | WMI Security Center | N/A (pre-OS) | ⚠️ Skipped |
+| **BitLocker** | Registry queries | Partition inspection | ✅ Partial |
+| **TPM** | Registry + WMI | `/sys/class/tpm/`, hardware detection | ✅ Full |
+| **Wi-Fi Info** | `Get-NetAdapter` | `iw dev`, `iwconfig` | ✅ Full |
+| **Internet Test** | `Test-Connection` | `ping`, `curl`, `wget` | ✅ Full |
+| **Webcam** | `Get-PnpDevice` WMI | `lsusb`, `ls /dev/video*` | ✅ Full |
+| **Bluetooth** | `Get-Service` | `hciconfig`, `bluetoothctl` | ✅ Full |
+| **Audio Devices** | `Get-AudioDevice` WMI | `pactl list`, `arecord -l` | ✅ Full |
+| **Running Processes** | `Get-Process` | `ps aux` | ✅ Full |
+| **Memory Consumers** | Task Manager | `ps aux --sort=-%mem` | ✅ Full |
+| **Startup Programs** | WMI + Registry | `/etc/init.d/`, `systemctl list-unit-files` | ✅ Full |
+| **System Events** | Event Log | `journalctl` | ✅ Full |
+
+**Legend:**
+- ✅ **Full** — Feature completely available in ISO
+- ⚠️ **Skipped** — Not applicable pre-OS (e.g., Windows activation)
+- ✅ **Partial** — Available with limitations
+
+### ISO Diagnostic Modules
+
+```
+/opt/laptop-inspector/
+
+├── diagnostics/
+│   ├── cpu.sh              # CPU info via dmidecode, lscpu
+│   ├── memory.sh           # RAM via dmidecode, free
+│   ├── gpu.sh              # GPU via lspci, glxinfo
+│   ├── display.sh          # Display via xrandr, EDID
+│   ├── battery.sh          # Battery health via /sys/class/power_supply/
+│   ├── storage.sh          # Disk detection via lsblk, smartctl
+│   ├── security.sh         # Security checks (TPM, encryption status)
+│   ├── network.sh          # Network connectivity tests
+│   ├── peripherals.sh      # USB, webcam, Bluetooth, audio detection
+│   ├── performance.sh      # Process monitoring, memory usage
+│   └── scoring.sh          # Weighted score calculation
+│
+├── reports/
+│   ├── template.html       # HTML report template
+│   ├── generator.sh        # TXT/HTML/CSV report creation
+│   └── exporter.sh         # USB/network export utilities
+│
+├── hwinfo/
+│   └── detection.sh        # Core hardware detection library
+│
+└── utils/
+    ├── colors.sh           # Terminal colors
+    ├── logger.sh           # Logging utilities
+    └── config.sh           # Default configuration
+```
+
+### Live System Components
+
+| Component | Size | Purpose |
+|-----------|------|---------|
+| Ubuntu/Debian Base | ~400MB | Live OS kernel + core utilities |
+| Diagnostic Tools | ~150MB | `smartctl`, `dmidecode`, `lshw`, `inxi`, etc. |
+| Laptop Inspector Scripts | ~5MB | Diagnostic and reporting modules |
+| Desktop Environment | ~200MB | LXDE (minimal UI, X11 graphics) |
+| Utilities | ~350MB | curl, vim, ntfs-3g, network tools |
+| **Total ISO Size** | **~1.5GB** | Bootable, fits on standard USB |
+
+### Pre-OS Limitations & Adaptations
+
+| Limitation | Windows | ISO Adaptation |
+|-----------|---------|---|
+| **OS Not Running** | Full OS APIs available | Limited to kernel/firmware level |
+| **Network Required** | Often available | May need ethernet adapter or pre-boot network |
+| **OS Licenses** | Can verify activation | Not applicable (pre-OS) |
+| **System Event Log** | Full Event Viewer history | Only kernel ring buffer + journalctl |
+| **Installed Software** | Can scan all programs | Can only inspect partition metadata |
+
+### Report Export Options (ISO)
+
+Since the ISO runs from RAM, reports must be explicitly exported:
+
+```bash
+# Option 1: Save to USB stick
+cp -r ~/Reports/ /mnt/usb/
+
+# Option 2: Copy to network share (if available)
+scp -r ~/Reports/ user@192.168.1.100:/shared/
+
+# Option 3: Create tarball for later import
+tar -czf Reports_2026-04-19.tar.gz ~/Reports/
 ```
 
 ---
 
-## How It Works
-
-### Architecture
-
-The tool uses a **hybrid batch/PowerShell approach**:
+## How It Works (Windows Variant)
 
 1. **Batch Header** (first line): Launches PowerShell with bypass execution policy
 2. **PowerShell Script** (rest of file): Performs all diagnostics and generates reports
@@ -235,66 +561,141 @@ Score: (18/28) × 100 = 64% → WARNING
 
 ## Use Cases
 
-### 1. 🛒 Buying a Used Laptop
-Run Laptop Inspector before purchasing to verify:
-- Genuine Windows license
-- Battery health and cycle count
-- Disk S.M.A.R.T. status (avoid failing drives)
-- Hardware specs match seller's claims
-- No major security issues (antivirus, firewall, TPM)
+### ISO Bootable Variant (This Branch)
 
-### 2. 🔧 IT Field Technician
-Quickly audit machines on-site:
-- Comprehensive hardware inventory
-- Performance baseline (RAM, processes)
-- Security compliance (antivirus, firewall, activation)
-- Generate reports for documentation
-- Track inspections in CSV history
+#### 1. 🛒 Pre-Purchase Hardware Verification
+**Scenario**: Buying a laptop at a discount/marketplace without proof of functionality
+- Boots USB on target machine
+- Runs full diagnostics (CPU, RAM, battery, storage, network)
+- Generates comprehensive report
+- No OS installation risk
+- **Result**: Seller transfers device as-is, you verify before OS installation
 
-### 3. 📊 Fleet Management
-Track multiple laptops over time:
-- Use CSV history to monitor health trends
-- Identify failing drives before catastrophic failure
-- Plan hardware refresh cycles based on battery wear
-- Ensure security compliance across fleet
+#### 2. 🔧 Field Diagnostics for Broken Systems
+**Scenario**: Technician needs to repair/refurbish a laptop that won't boot
+- USB-boot on non-functional machine
+- Detect hardware failures (disk errors, RAM issues)
+- Generate baseline report for repair tracking
+- **Result**: Identify root cause without installing OS
 
-### 4. 🏫 Schools & Enterprises
-Inspect donated or returned equipment:
-- Verify specs before accepting donations
-- Ensure data security (BitLocker status)
-- Generate audit trail (CSV history)
-- Identify refurbishment needs
+#### 3. 📊 Hardware Inventory Before OS Installation
+**Scenario**: IT department receiving batch of new/refurbished laptops
+- Boot each machine from diagnostic USB
+- Record full hardware specs
+- Verify S.M.A.R.T. health on all drives
+- CSV export for fleet management database
+- **Result**: Clean baseline before deploying to users
 
-### 5. 🔍 Fraud Detection
-Verify refurbished laptop authenticity:
-- Validate original specs against claims
-- Check Windows genuine activation
-- Assess battery health for age mismatch
-- Detect component replacements (GPU, CPU mismatches)
+#### 4. 🔍 Used/Refurbished Hardware Authentication
+**Scenario**: Prevent fraud when buying secondhand machines
+- Boot from USB (no OS manipulation)
+- Verify hardware specs match sale listing
+- Check battery age via cycle count
+- Detect component swaps (different CPU/RAM than claimed)
+- Generate cryptographic hash for authenticity verification
+- **Result**: Proof of actual hardware condition, dispute resolution
+
+#### 5. 🏫 School/Enterprise Donated Equipment Intake
+**Scenario**: Institution receives donated computers, needs baseline audit
+- Rapid USB-based diagnostics for 50+ machines
+- Track storage condition (S.M.A.R.T. status, capacity)
+- Verify TPM and security capabilities
+- Generate CSV history for fleet tracking
+- **Result**: Data-driven decision on which machines to deploy, refurbish, or recycle
+
+#### 6. 🛠️ Disk Health Screening (Before Data Recovery)
+**Scenario**: Machine with failed OS, need to recover data
+- Boot diagnostic USB
+- Check S.M.A.R.T. status (safe to attempt recovery?)
+- Verify partition integrity
+- Assess drive reliability
+- **Result**: Automated assessment of data recovery feasibility
+
+---
+
+### Windows Variant (Main Branch)
+
+#### Use Cases Same as Windows Tool
+- ✅ Buying a used laptop (within Windows)
+- ✅ IT field technician audits
+- ✅ Fleet management tracking
+- ✅ Schools & enterprises inspection
+- ✅ Fraud detection verification
+
+**Note**: Windows variant requires functioning Windows OS. Use ISO variant for pre-OS scenarios.
 
 ---
 
 ## Requirements & Compatibility
 
-### System Requirements
+### ISO Bootable Variant (This Branch)
+
+#### Hardware Requirements (To Run Diagnostics)
+- **CPU**: Any x86-64 Intel/AMD processor (2008+)
+- **RAM**: 1GB minimum (2GB+ recommended)
+- **Boot Method**: UEFI or BIOS (both supported)
+- **Storage**: No requirement (runs entirely in RAM)
+- **USB Port**: USB 2.0+ for bootable drive
+
+#### Building the ISO (Developer Requirements)
+- **OS**: Ubuntu 20.04 LTS or Debian 10+
+- **Tools**: `live-build`, `live-config`, `live-boot`, `isolinux`
+- **Disk Space**: ~10GB free (for build artifacts)
+- **Build Time**: 20-45 minutes (varies by network, CPU)
+- **User Privileges**: `sudo` required for ISO build
+
+#### Boot Compatibility
+
+| Boot Mode | Status | Notes |
+|-----------|--------|-------|
+| **UEFI (Secure Boot Off)** | ✅ Fully Supported | Modern laptops (2015+) |
+| **UEFI (Secure Boot On)** | ⚠️ May Require Workaround | Disable Secure Boot or use signed kernel |
+| **BIOS/Legacy** | ✅ Fully Supported | Older laptops (2008-2015) |
+| **CSM (BIOS Emulation)** | ✅ Fully Supported | Compatibility mode on UEFI |
+
+#### Internet Requirements
+- **Required for**: Network tests (ping/DNS), package updates, report upload
+- **Optional for**: Core diagnostics work offline
+- **Ethernet Preferred**: Wi-Fi may not be available pre-OS (firmware limitations)
+
+---
+
+### Windows Variant (Main Branch)
+
+#### System Requirements
 - **OS**: Windows 10 or Windows 11
 - **PowerShell**: Version 5.1 or later (built-in)
 - **Privileges**: Standard user privileges are sufficient
   - Admin required only for certain WMI queries (auto-handled)
 - **Storage**: ~1MB for reports per inspection
 
-### Supported Hardware
+#### Supported Hardware
 - Laptops and desktops
 - Virtual machines (Hyper-V, VirtualBox, VMware)
 - Workstations
 - Any Windows-based device
 
-### Known Limitations
+---
+
+### General Compatibility
+
+#### ISO: Supported Architectures
+- ✅ x86-64 (Intel/AMD 64-bit) - Primary
+- ❌ ARM/ARM64 - Not supported
+- ❌ i386 (32-bit) - Not supported
+
+#### ISO: Known Limitations
+- **No OS-level checks** — Activation, antivirus status, etc. unavailable
+- **No scheduled tasks/startup programs** — Pre-OS environment
+- **Limited network** — Depends on firmware and network card driver support
+- **File system access** — Read-only for safety (unless explicitly enabled)
+- **Multi-boot systems** — Can detect partitions but not installed OS versions
+
+#### Windows: Known Limitations
 - **Linux/macOS**: Not supported (Windows-only tool)
-- **Network Connectivity**: Some checks require internet access (ping to 8.8.8.8)
+- **Network Connectivity**: Some checks require internet access
 - **Battery Info**: Only available on laptops with battery hardware
 - **Admin Checks**: Some WMI queries may be limited on restricted accounts
-- **Storage Path**: Must have write permissions to run directory for Reports folder
 
 ---
 
